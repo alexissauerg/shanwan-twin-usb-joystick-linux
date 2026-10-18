@@ -9,8 +9,8 @@
 
 #define BUTTON_A 3
 #define BUTTON_B 2
-#define BUTTON_X 4
-#define BUTTON_Y 1
+#define BUTTON_X 1
+#define BUTTON_Y 4
 #define BUTTON_L1 5
 #define BUTTON_R1 6
 #define BUTTON_L2 7
@@ -43,15 +43,6 @@ static int twin_input_mapping(
                 ABS_RX
             );
 
-            input_set_abs_params(
-                hi->input,
-                ABS_RX,
-                field->logical_minimum,
-                field->logical_maximum,
-                0,
-                15
-            );
-
             return 1;
 
         case HID_GD_RZ:
@@ -62,15 +53,6 @@ static int twin_input_mapping(
                 max,
                 EV_ABS,
                 ABS_RY
-            );
-
-            input_set_abs_params(
-                hi->input,
-                ABS_RY,
-                field->logical_minimum,
-                field->logical_maximum,
-                0,
-                15
             );
 
             return 1;
@@ -162,15 +144,6 @@ static int twin_input_mapping(
             ABS_Z
         );
 
-        input_set_abs_params(
-            hi->input,
-            ABS_Z,
-            0,
-            255,
-            0,
-            0
-        );
-
         return 1;
 
     case BUTTON_R2:
@@ -181,15 +154,6 @@ static int twin_input_mapping(
             max,
             EV_ABS,
             ABS_RZ
-        );
-
-        input_set_abs_params(
-            hi->input,
-            ABS_RZ,
-            0,
-            255,
-            0,
-            0
         );
 
         return 1;
@@ -241,6 +205,15 @@ static int twin_input_mapping(
     default:
         return 0;
     }
+}
+
+static int twin_input_configured(struct hid_device *hdev, struct hid_input *hi)
+{
+    /* Set trigger ranges after HID has assigned the axis codes. */
+    input_set_abs_params(hi->input, ABS_Z, 0, 255, 0, 0);
+    input_set_abs_params(hi->input, ABS_RZ, 0, 255, 0, 0);
+
+    return 0;
 }
 
 static int twin_event(
@@ -337,6 +310,7 @@ static struct hid_driver twin_driver = {
     .name = "hid-twin-shanwan",
     .id_table = twin_devices,
     .input_mapping = twin_input_mapping,
+    .input_configured = twin_input_configured,
     .event = twin_event,
     .probe = twin_probe,
     .remove = twin_remove,

@@ -121,6 +121,18 @@ Reconnect the adapter after installation.
 
 A system restart is recommended after the first installation.
 
+The installer builds the new version before installing it and does not remove
+previous DKMS versions. Existing modprobe and customized modules-load
+configuration files are preserved. Review any warnings printed during installation.
+
+If the loaded module cannot be unloaded, installation stops with an error rather
+than reporting that the new driver is active. Close applications using the
+gamepads, disconnect the adapter and rerun the installer, or reboot.
+
+When changing driver sources after a version has been registered with DKMS,
+increase `PACKAGE_VERSION` in both `install.sh` and `dkms.conf`. The installer
+refuses to replace different sources registered under the same version.
+
 ## Verify Installation
 
 Check that the module is loaded:
@@ -167,7 +179,7 @@ dkms status
 You should see an entry similar to:
 
 ```text
-hid-twin-shanwan/1.0, <kernel-version>, x86_64: installed
+hid-twin-shanwan/1.1, <kernel-version>, x86_64: installed
 ```
 
 ## Project Structure
